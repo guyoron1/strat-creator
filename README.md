@@ -110,11 +110,12 @@ python3 scripts/list-rfe-ids.py --config config/road-to-production/batch-07.yaml
 |-----------|------|-------------|
 | `strategy-create` | Skill | Creates strategy stubs from approved RFEs, saves original RFE snapshots |
 | `strategy-refine` | Skill | Adds technical approach using architecture context, size-scaled templates |
-| `strategy-review` | Skill | Scores via `strat-scorer` agents, then runs 4 independent prose reviewers |
+| `strategy-review` | Skill | Scores via `strat-scorer` agents, then runs 4 scored prose reviewers plus informational ones (UX research, consistency) |
 | `strategy-feasibility-review` | Skill | Technical viability and effort credibility |
 | `strategy-testability-review` | Skill | Measurable criteria and edge cases |
 | `strategy-scope-review` | Skill | Right-sizing and scope boundaries |
 | `strategy-architecture-review` | Skill | Platform fit and dependency correctness |
+| `strategy-consistency-review` | Skill | Statements that cannot both be true (informational, never gates) |
 | `strategy-pull` | Skill | Pull a post-CI strategy from Jira into `local/` for human review |
 | `strategy-push` | Skill | Resubmit a needs-attention strategy to CI after local fixes |
 | `strategy-signoff` | Skill | Sign off a rubric-pass strategy as feature-ready |

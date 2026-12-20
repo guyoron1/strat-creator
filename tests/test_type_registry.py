@@ -433,6 +433,10 @@ def test_review_consumers_equal_the_4c6ae1c_values():
     frozen["strat-review"]["reviewers"]["fields"]["uxresearch"] = {
         "type": "string", "required": False,
         "enum": ["approve", "revise", "reject", "skipped", "pending"]}
+    # AISDLC-944: the informational consistency reviewer, same shape, appended after it.
+    frozen["strat-review"]["reviewers"]["fields"]["consistency"] = {
+        "type": "string", "required": False,
+        "enum": ["approve", "revise", "reject", "skipped", "pending"]}
     for name in ("strat-task", "strat-review"):
         assert artifact_utils.SCHEMAS[name] == frozen[name], name
         assert list(artifact_utils.SCHEMAS[name]) == frozen["order"][name], f"{name} field order"

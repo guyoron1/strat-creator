@@ -127,6 +127,9 @@ schema:
           # Informational: carries no score and never gates. Optional because the
           # research MCP may be unreachable, in which case no report is delivered.
           uxresearch: { type: string, required: false, enum: [approve, revise, reject, skipped, pending] }
+          # Informational (AISDLC-944): reports contradictions, never scored or gating.
+          # Optional so a missing report never blocks composition.
+          consistency: { type: string, required: false, enum: [approve, revise, reject, skipped, pending] }
     verdict_rules:                                      # strategy-review/SKILL.md:127-129 (APPROVE total>=6 and no zeros; REVISE total>=3 and <=1 zero; else REJECT) — a rule the review skill applies in prose; unpinned by code
       approve: { total_min: 6, zeros_max: 0 }
       revise: { total_min: 3, zeros_max: 1 }
@@ -148,6 +151,10 @@ pipeline:
       condition: { context_exists: .context/architecture-context }   # strategy-review/SKILL.md:94; CLAUDE.md:124
     - name: uxresearch                                  # informational: composed and attributed, never scored
       prompt: .claude/skills/strategy-uxresearch-review/SKILL.md
+      blocking: true                                    # the wave waits for it; composition still proceeds without a report
+      scored: false                                     # no score_fields entry, so the /8 total and gate cannot see it
+    - name: consistency                                 # informational (AISDLC-944): reports contradictions, never scored or gating
+      prompt: .claude/skills/strategy-consistency-review/SKILL.md
       blocking: true                                    # the wave waits for it; composition still proceeds without a report
       scored: false                                     # no score_fields entry, so the /8 total and gate cannot see it
 
@@ -172,7 +179,7 @@ pipeline:
 
 snapshot: { mode: none, processed_gate: inputs.0.skip_if }   # no snapshot files; "already processed" is the derived-side skip_if (jira_utils.py:285-343)
 reporting:
-  criterion_labels: { feasibility: Feasibility, testability: Testability, scope: Scope, architecture: Architecture, uxresearch: UX Research }   # display names: no code literal — generate-report.py:376 iterates the lowercase keys; eval/strat-refine.yaml:8 spells the four names. Unpinned. uxresearch is informational: it has no score_fields entry, so report renderers show its verdict only
+  criterion_labels: { feasibility: Feasibility, testability: Testability, scope: Scope, architecture: Architecture, uxresearch: UX Research, consistency: Consistency }   # display names: no code literal — generate-report.py:376 iterates the lowercase keys; eval/strat-refine.yaml:8 spells the four names. Unpinned. uxresearch is informational: it has no score_fields entry, so report renderers show its verdict only
 eval:
   config: eval/strat-refine.yaml                        # the committed eval config (hand-written; strat-creator has no generate_eval_config)
   dataset: eval/dataset/cases                           # eval/strat-refine.yaml:70 dataset.path "dataset/cases" (relative to eval/)

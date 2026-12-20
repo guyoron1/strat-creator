@@ -115,7 +115,7 @@ Check if a prior review exists in `artifacts/strat-reviews/` for the strategy be
 
 In revision mode:
 - **Do not regenerate from scratch.** Read the existing strategy content and the review feedback.
-- **Address each reviewer's concerns specifically.** The review file contains findings from up to 4 independent reviewers (feasibility, testability, scope, architecture). Address each concern that has merit.
+- **Address each reviewer's concerns specifically.** The review file contains findings from up to 4 scored reviewers (feasibility, testability, scope, architecture) plus informational ones. Address each concern that has merit. Treat every contradiction in the Consistency Review as one to resolve with Reconcile Contradictions below.
 - **Preserve what's working.** If reviewers approved aspects of the strategy, don't rewrite those sections — unless they state one side of a contradiction (see Reconcile Contradictions).
 - **Note what changed.** Document what changed and why in the review file's `## Revision History` section (`artifacts/strat-reviews/{id}-review.md`), not in the strategy artifact itself. Keep strategy files clean with only frontmatter and business/strategy content.
 - **Flag disagreements.** If you believe a reviewer's concern is invalid, keep the current approach and explain why in the revision notes rather than silently ignoring it.

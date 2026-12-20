@@ -19,8 +19,9 @@ ROLES = ("feasibility", "testability", "scope", "architecture")
 # specialist report, but they carry no numeric score: they stay out of ROLES so
 # numeric_decision, the score table and the /8 total cannot see them. Each one
 # is optional — its research source may be unreachable at review time — so a
-# missing report never blocks composition.
-INFORMATIONAL = ("uxresearch",)
+# missing report never blocks composition. consistency (AISDLC-944) reports
+# contradictions; whether it should ever gate is an open decision, not made here.
+INFORMATIONAL = ("uxresearch", "consistency")
 ALL_ROLES = ROLES + INFORMATIONAL
 POLICY = "numeric-only-v1"
 VERDICTS = ("approve", "revise", "reject", "skipped")
@@ -460,7 +461,7 @@ def capture(event):
                         raise
                     return f"Review composition: the {role} report for {key} was delivered and captured."
             return (f"Review composition: the {role} report for {key} is pending. It is captured when "
-                    "the forked reviewer delivers it. Wait for all four reviewer reports before compose. "
+                    "the forked reviewer delivers it. Wait for every launched reviewer's report before compose. "
                     f"A delivered report starts with '### {key}: <title>' and has one "
                     "'**Recommendation**: approve|revise|reject' line.")
         store(root, directory, session, key, role, response["agentId"], event["tool_use_id"], report)

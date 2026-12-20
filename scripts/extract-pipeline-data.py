@@ -210,10 +210,10 @@ def extract_strategy(strat_id, task, review, review_comment):
             "testability": reviewers.get("testability", ""),
             "scope": reviewers.get("scope", ""),
             "architecture": reviewers.get("architecture", ""),
-            # Informational: composed but unscored, so it never appears in scores.
-            # Omitted entirely when the review has no UX research report, so the
+            # Informational: composed but unscored, so they never appear in scores.
+            # Each is omitted entirely when the review has no such report, so the
             # export stays identical to the composed frontmatter.
-            **({"uxresearch": reviewers["uxresearch"]} if "uxresearch" in reviewers else {}),
+            **{role: reviewers[role] for role in ("uxresearch", "consistency") if role in reviewers},
         } if reviewers else None,
         "labels": compute_strat_labels(
             meta.get("status", ""),

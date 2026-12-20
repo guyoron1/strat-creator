@@ -132,12 +132,13 @@ def _make_task(body, meta=None):
 
 class TestExtractStrategyFields:
 
-    def test_informational_reviewer_is_carried_through(self):
+    @pytest.mark.parametrize("role", ["uxresearch", "consistency"])
+    def test_informational_reviewer_is_carried_through(self, role):
         review = {"meta": {"reviewers": {"feasibility": "approve", "testability": "approve",
                                          "scope": "approve", "architecture": "approve",
-                                         "uxresearch": "revise"}}}
+                                         role: "revise"}}}
         s = extract.extract_strategy("STRAT-001", _make_task("body"), review, "")
-        assert s["reviewers"]["uxresearch"] == "revise"
+        assert s["reviewers"][role] == "revise"
         assert s["scores"] is None, "an unscored reviewer must not create scores"
 
     def test_absent_informational_reviewer_is_omitted(self):
@@ -145,7 +146,7 @@ class TestExtractStrategyFields:
                                          "scope": "approve", "architecture": "approve"}}}
         s = extract.extract_strategy("STRAT-001", _make_task("body"), review, "")
         # The export mirrors composed frontmatter: no invented blank verdict.
-        assert "uxresearch" not in s["reviewers"]
+        assert "uxresearch" not in s["reviewers"] and "consistency" not in s["reviewers"]
 
     def test_has_sme_input_true(self):
         task = _make_task(SME_BOILERPLATE + "\nReal SME guidance.\n")

@@ -204,7 +204,8 @@ this session to the actual caller and save each delivered Skill result. Hook
 capture is required; standalone Skill text without the plugin is insufficient.
 In an interactive session a Skill call may return only a launch receipt; the
 hook records that reviewer and captures its report when the fork delivers it.
-Wait until all four reports have been delivered before Step 7.
+Wait until every launched reviewer's report has been delivered before Step 7.
+An informational report that has not arrived when you compose is silently left out.
 If compose reports a missing role, its message names the launched reviewer agent and
 whether that agent's delivery was rejected (with the reason) or never arrived —
 inspect that before assuming a hook failure or re-running reviewers.
@@ -212,7 +213,7 @@ Run begin in its own Bash call; do not launch two begin sessions in one call.
 Do not substitute transcripts, earlier scorer feedback or invented reports.
 
 
-Use the **Skill tool** to invoke the type's reviewer skills in parallel — `pipeline.dimensions[]` in `types/<type>/type.yaml` (`<type>` is the `--type` value in `$ARGUMENTS`, default `rfe-strategy`), one `strategy-<name>-review` skill per dimension; today the five below. Each runs in its own isolated `context: fork` — no reviewer sees another's output. Pass the strategy key to each:
+Use the **Skill tool** to invoke the type's reviewer skills in parallel — `pipeline.dimensions[]` in `types/<type>/type.yaml` (`<type>` is the `--type` value in `$ARGUMENTS`, default `rfe-strategy`), one `strategy-<name>-review` skill per dimension; today the six below. Each runs in its own isolated `context: fork` — no reviewer sees another's output. Pass the strategy key to each:
 
 ```
 Skill(skill="strategy-feasibility-review", args="RHAISTRAT-NNNN")
@@ -220,6 +221,7 @@ Skill(skill="strategy-testability-review", args="RHAISTRAT-NNNN")
 Skill(skill="strategy-scope-review", args="RHAISTRAT-NNNN")
 Skill(skill="strategy-architecture-review", args="RHAISTRAT-NNNN")
 Skill(skill="strategy-uxresearch-review", args="RHAISTRAT-NNNN")
+Skill(skill="strategy-consistency-review", args="RHAISTRAT-NNNN")
 ```
 
 Do NOT use the Agent tool for reviews. Use the Skill tool — the reviewer skills are defined in `.claude/skills/` and contain specific review instructions.
@@ -229,6 +231,7 @@ Do NOT use the Agent tool for reviews. Use the Skill tool — the reviewer skill
 - **`strategy-scope-review`**: Is the strategy right-sized? Does the effort match the scope?
 - **`strategy-architecture-review`** (if architecture context available — `pipeline.dimensions[3].condition.context_exists`): Are dependencies correctly identified? Are integration patterns correct?
 - **`strategy-uxresearch-review`** (informational — `pipeline.dimensions[]` with `scored: false`, never in `score_fields`): Are the claimed user needs supported by existing UXD research? It carries no numeric score and never changes the approval gate; it returns `skipped` when the research MCP is unreachable, and composition proceeds without it if no report is delivered.
+- **`strategy-consistency-review`** (informational — `scored: false`, never in `score_fields`): Does the strategy state two things that cannot both be true, across its sections, its Business Need and source RFE, Staff Engineer input or the architecture context? It quotes both statements for each contradiction and returns `revise` when it finds any. It carries no numeric score and never changes the approval gate; its findings reach the human sign-off through the composed review.
 
 Each reviewer resolves only the exact assigned strategy file and its source
 (`source_rfe`, or an Initiative strategy's `source_initiative`). A local file for a different ticket does not change its mode.
