@@ -17,7 +17,8 @@ def section(name):
 
 
 def test_every_byte_for_byte_rule_yields_to_reconciliation():
-    rules = [line for line in SKILL.splitlines() if "byte-for-byte" in line]
+    own = section("Reconcile Contradictions")
+    rules = [line for line in SKILL.splitlines() if "byte-for-byte" in line and line not in own]
     assert len(rules) >= 2, "the revision-run rule and the Section Ownership rule"
     for line in rules:
         assert "Reconcile Contradictions" in line, line
@@ -44,6 +45,18 @@ def test_business_need_conflict_is_recorded_not_edited():
     assert "**Assumptions**" in rule and "**Open Questions**" in rule
     # The ownership rule the reconciliation relies on stays absolute.
     assert "| `## Business Need (from RFE)` | RFE (verbatim) | NEVER modify" in SKILL
+
+
+def test_reconciliation_edits_only_the_conflicting_sentences():
+    # The RHAISTRAT-2281 trial: an unbounded reconcile rewrote 14 of 15 subsections and
+    # introduced 7 new contradictions. Edits stay on the conflicting sentences.
+    rule = next(line for line in section("Reconcile Contradictions").splitlines()
+                if line.startswith("**Edit only what conflicts.**"))
+    assert "Every other sentence stays byte-for-byte identical" in rule
+    assert "do not redesign it in this pass" in rule and "Open Question" in rule
+    assert "re-check each sentence you changed" in rule
+    exception = next(line for line in SKILL.splitlines() if line.startswith("**CRITICAL: Never skip"))
+    assert "Change only the conflicting sentences" in exception
 
 
 def test_unsettled_conflict_becomes_an_open_question():
