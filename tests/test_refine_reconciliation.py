@@ -43,6 +43,9 @@ def test_business_need_conflict_is_recorded_not_edited():
                 if line.startswith("- **One statement is in the Business Need:**"))
     assert "do NOT edit the Business Need" in rule
     assert "**Assumptions**" in rule and "**Open Questions**" in rule
+    # A source may settle how a requirement is met, never that it is dropped.
+    assert "requirement is still met" in rule
+    assert "drop or reduce anything the Business Need asks for, always use an Open Question" in rule
     # The ownership rule the reconciliation relies on stays absolute.
     assert "| `## Business Need (from RFE)` | RFE (verbatim) | NEVER modify" in SKILL
 
@@ -57,6 +60,15 @@ def test_reconciliation_edits_only_the_conflicting_sentences():
     assert "re-check each sentence you changed" in rule
     exception = next(line for line in SKILL.splitlines() if line.startswith("**CRITICAL: Never skip"))
     assert "Change only the conflicting sentences" in exception
+    # Leaving a too-wide conflict in place is allowed only when it is recorded.
+    assert "either fix it, or add an Open Question that quotes both statements" in exception
+    assert "unless an Open Question quotes both" in section("Reconcile Contradictions")
+
+
+def test_reconciliation_rechecks_the_size_budget():
+    text = section("Reconcile Contradictions")
+    assert "re-measure the Strategy section against the size budget" in text
+    assert "do not drop an entry" in text
 
 
 def test_unsettled_conflict_becomes_an_open_question():
